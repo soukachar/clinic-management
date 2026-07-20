@@ -23,6 +23,11 @@ public class Patient {
     @JoinColumn(name = "user_id", nullable = false, unique = true)
     private User user;
 
+    // Crée la colonne clinic_id dans la table patients
+    @ManyToOne(optional = false, fetch = FetchType.LAZY)
+    @JoinColumn(name = "clinic_id", nullable = false)
+    private Clinic clinic;
+
     @Column(name = "birth_date")
     private LocalDate birthDate;
 
