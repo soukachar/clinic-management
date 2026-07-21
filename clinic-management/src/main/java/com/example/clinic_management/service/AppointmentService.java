@@ -22,15 +22,25 @@ import java.time.LocalDate;
 import java.util.List;
 
 @Service
-@RequiredArgsConstructor
+
 @Transactional
 public class AppointmentService {
 
-    private final AppointmentRepository appointmentRepository;
+    private final AppointmentRepository appointmentRepository ;
     private final ClinicRepository clinicRepository;
-    private final DoctorRepository doctorRepository;
-    private final PatientRepository patientRepository;
-
+    private  final DoctorRepository doctorRepository;
+    private  final PatientRepository patientRepository;
+    public AppointmentService(
+            AppointmentRepository appointmentRepository,
+            ClinicRepository clinicRepository,
+            DoctorRepository doctorRepository,
+            PatientRepository patientRepository
+    ) {
+        this.appointmentRepository = appointmentRepository;
+        this.clinicRepository = clinicRepository;
+        this.doctorRepository = doctorRepository;
+        this.patientRepository = patientRepository;
+    }
     public AppointmentResponse createAppointment(
             AppointmentRequest request
     ) {
@@ -59,44 +69,45 @@ public class AppointmentService {
                 ));
 
         // Vérifier que le patient appartient à cette clinique
-        if (!patient.getClinic().getId().equals(clinic.getId())) {
+        if (patient.getClinic().getId().equals(clinic.getId())) {
+            boolean overlap =
+                    appointmentRepository.existsOverlappingAppointment(
+                            clinic.getId(),
+                            doctor.getId(),
+                            request.getAppointmentDate(),
+                            request.getStartTime(),
+                            request.getEndTime(),
+                            AppointmentStatus.CANCELLED
+                    );
+
+            if (overlap) {
+                throw new IllegalStateException(
+                        "The doctor already has an appointment "
+                                + "during this time slot."
+                );
+            }
+
+            Appointment appointment = new Appointment();
+
+            appointment.setClinic(clinic);
+            appointment.setDoctor(doctor);
+            appointment.setPatient(patient);
+            appointment.setAppointmentDate(request.getAppointmentDate());
+            appointment.setStartTime(request.getStartTime());
+            appointment.setEndTime(request.getEndTime());
+            appointment.setReason(request.getReason());
+            appointment.setStatus(AppointmentStatus.PENDING);
+
+            Appointment savedAppointment =
+                    appointmentRepository.save(appointment);
+
+            return toResponse(savedAppointment);
+        } else {
             throw new IllegalArgumentException(
                     "The patient does not belong to this clinic."
             );
         }
 
-        boolean overlap =
-                appointmentRepository.existsOverlappingAppointment(
-                        clinic.getId(),
-                        doctor.getId(),
-                        request.getAppointmentDate(),
-                        request.getStartTime(),
-                        request.getEndTime(),
-                        AppointmentStatus.CANCELLED
-                );
-
-        if (overlap) {
-            throw new IllegalStateException(
-                    "The doctor already has an appointment "
-                            + "during this time slot."
-            );
-        }
-
-        Appointment appointment = Appointment.builder()
-                .clinic(clinic)
-                .doctor(doctor)
-                .patient(patient)
-                .appointmentDate(request.getAppointmentDate())
-                .startTime(request.getStartTime())
-                .endTime(request.getEndTime())
-                .reason(request.getReason())
-                .status(AppointmentStatus.PENDING)
-                .build();
-
-        Appointment savedAppointment =
-                appointmentRepository.save(appointment);
-
-        return toResponse(savedAppointment);
     }
 
     @Transactional(readOnly = true)
@@ -142,8 +153,8 @@ public class AppointmentService {
                 .map(this::toResponse)
                 .toList();
     }
-
     public AppointmentResponse confirmAppointment(Long id) {
+
         Appointment appointment = findAppointment(id);
 
         if (appointment.getStatus() == AppointmentStatus.CANCELLED) {
@@ -160,9 +171,10 @@ public class AppointmentService {
 
         appointment.setStatus(AppointmentStatus.CONFIRMED);
 
-        return toResponse(appointmentRepository.save(appointment));
+        return toResponse(
+                appointmentRepository.save(appointment)
+        );
     }
-
     public AppointmentResponse cancelAppointment(Long id) {
         Appointment appointment = findAppointment(id);
 
@@ -222,33 +234,49 @@ public class AppointmentService {
     private AppointmentResponse toResponse(
             Appointment appointment
     ) {
-        return AppointmentResponse.builder()
-                .id(appointment.getId())
-                .clinicId(appointment.getClinic().getId())
-                .clinicName(appointment.getClinic().getName())
-                .doctorId(appointment.getDoctor().getId())
-                .doctorName(
-                        appointment.getDoctor().getUser().getFirstName()
-                                + " "
-                                + appointment.getDoctor().getUser()
-                                .getLastName()
-                )
-                .patientId(appointment.getPatient().getId())
-                .patientName(
-                        appointment.getPatient().getUser().getFirstName()
-                                + " "
-                                + appointment.getPatient().getUser()
-                                .getLastName()
-                )
-                .appointmentDate(
-                        appointment.getAppointmentDate()
-                )
-                .startTime(appointment.getStartTime())
-                .endTime(appointment.getEndTime())
-                .reason(appointment.getReason())
-                .status(appointment.getStatus())
-                .doctorNotes(appointment.getDoctorNotes())
-                .createdAt(appointment.getCreatedAt())
-                .build();
+        AppointmentResponse response = new AppointmentResponse();
+
+        response.setId(appointment.getId());
+
+        response.setClinicId(
+                appointment.getClinic().getId()
+        );
+
+        response.setClinicName(
+                appointment.getClinic().getName()
+        );
+
+        response.setDoctorId(
+                appointment.getDoctor().getId()
+        );
+
+        response.setDoctorName(
+                appointment.getDoctor().getUser().getFirstName()
+                        + " "
+                        + appointment.getDoctor().getUser().getLastName()
+        );
+
+        response.setPatientId(
+                appointment.getPatient().getId()
+        );
+
+        response.setPatientName(
+                appointment.getPatient().getUser().getFirstName()
+                        + " "
+                        + appointment.getPatient().getUser().getLastName()
+        );
+
+        response.setAppointmentDate(
+                appointment.getAppointmentDate()
+        );
+
+        response.setStartTime(appointment.getStartTime());
+        response.setEndTime(appointment.getEndTime());
+        response.setReason(appointment.getReason());
+        response.setStatus(appointment.getStatus());
+        response.setDoctorNotes(appointment.getDoctorNotes());
+        response.setCreatedAt(appointment.getCreatedAt());
+
+        return response;
     }
 }

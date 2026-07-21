@@ -47,4 +47,7 @@ public class Clinic {
     public void beforeInsert() {
         createdAt = LocalDateTime.now();
     }
+    public Long getId() {
+        return id;
+    }
 }

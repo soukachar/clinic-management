@@ -72,4 +72,86 @@ public class Appointment {
     public void beforeInsert() {
         createdAt = LocalDateTime.now();
     }
+
+    public void setClinic(Clinic clinic) {
+        this.clinic=clinic;
+    }
+
+    public Clinic getClinic() {
+        return clinic;
+    }
+    public void setStatus(AppointmentStatus status) {
+        this.status = status;
+    }
+
+    public void setDoctorNotes(String doctorNotes) {
+        this.doctorNotes = doctorNotes;
+    }
+
+    public void setId(Long id) {
+        this.id = id;
+    }
+
+    public void setPatient(Patient patient) {
+        this.patient = patient;
+    }
+
+    public void setDoctor(Doctor doctor) {
+        this.doctor = doctor;
+    }
+
+    public void setAppointmentDate(LocalDate appointmentDate) {
+        this.appointmentDate = appointmentDate;
+    }
+
+    public void setStartTime(LocalTime startTime) {
+        this.startTime = startTime;
+    }
+
+    public void setEndTime(LocalTime endTime) {
+        this.endTime = endTime;
+    }
+
+    public void setReason(String reason) {
+        this.reason = reason;
+    }
+
+    public Doctor getDoctor() {
+        return doctor;
+    }
+
+    public Patient getPatient() {
+        return patient;
+    }
+
+    public Long getId() {
+        return id;
+    }
+
+    public LocalTime getStartTime() {
+        return startTime;
+    }
+
+    public LocalTime getEndTime() {
+        return endTime;
+    }
+
+    public String getReason() {
+        return reason;
+    }
+
+    public AppointmentStatus getStatus() {
+        return status;
+    }
+    public LocalDate getAppointmentDate() {
+        return this.appointmentDate;
+    }
+
+    public String getDoctorNotes() {
+        return this.doctorNotes;
+    }
+
+    public LocalDateTime getCreatedAt() {
+        return this.createdAt;
+    }
 }

@@ -22,9 +22,8 @@ public class Patient {
     @JoinColumn(name = "user_id", nullable = false, unique = true)
     private User user;
 
-    // Crée la colonne clinic_id dans la table patients
-    @ManyToOne(optional = false, fetch = FetchType.LAZY)
-    @JoinColumn(name = "clinic_id", nullable = false)
+    @ManyToOne(fetch = FetchType.LAZY)
+    @JoinColumn(name = "clinic_id")
     private Clinic clinic;
 
     @Column(name = "birth_date")
@@ -40,4 +39,20 @@ public class Patient {
 
     @Column(name = "emergency_contact")
     private String emergencyContact;
+
+    public Clinic getClinic() {
+        return clinic;
+    }
+
+    public void setClinic(Clinic clinic) {
+        this.clinic = clinic;
+
+    }
+    public Long getId() {
+        return id;
+    }
+
+    public User getUser() {
+        return user;
+    }
 }

@@ -33,4 +33,12 @@ public class Doctor {
 
     @Column(name = "consultation_fee", precision = 10, scale = 2)
     private BigDecimal consultationFee;
+    public Long getId() {
+        return id;
+
+    }
+
+    public User getUser() {
+        return user;
+    }
 }
