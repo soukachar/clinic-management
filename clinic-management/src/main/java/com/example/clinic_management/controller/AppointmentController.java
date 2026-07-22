@@ -3,6 +3,7 @@ package com.example.clinic_management.controller;
 import com.example.clinic_management.dto.AppointmentRequest;
 import com.example.clinic_management.dto.AppointmentResponse;
 import com.example.clinic_management.dto.CompleteAppointmentRequest;
+import com.example.clinic_management.entity.Appointment;
 import com.example.clinic_management.service.AppointmentService;
 import jakarta.validation.Valid;
 import org.springframework.data.domain.Page;
@@ -61,7 +62,12 @@ public class AppointmentController {
                 )
         );
     }
-
+    @GetMapping
+    public ResponseEntity<List<Appointment>> getAllAppointments() {
+        return ResponseEntity.ok(
+                appointmentService.getAllAppointments()
+        );
+    }
     @GetMapping("/doctor/{doctorId}")
     public ResponseEntity<List<AppointmentResponse>>
     getDoctorAppointments(
@@ -117,4 +123,5 @@ public class AppointmentController {
                 )
         );
     }
+
 }

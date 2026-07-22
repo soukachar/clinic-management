@@ -279,4 +279,8 @@ public class AppointmentService {
 
         return response;
     }
+    @Transactional(readOnly = true)
+    public List<Appointment> getAllAppointments() {
+        return appointmentRepository.findAll();
+    }
 }
