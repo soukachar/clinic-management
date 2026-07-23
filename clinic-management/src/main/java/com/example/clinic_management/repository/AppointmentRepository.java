@@ -2,6 +2,7 @@ package com.example.clinic_management.repository;
 
 
 import com.example.clinic_management.entity.Appointment;
+import java.util.List;
 import com.example.clinic_management.enums.AppointmentStatus;
 import org.springframework.data.domain.Page;
 import org.springframework.data.domain.Pageable;
@@ -24,10 +25,7 @@ public interface AppointmentRepository
             Pageable pageable
     );
 
-    // Rendez-vous d’un médecin
-    List<Appointment> findByDoctorIdOrderByAppointmentDateAscStartTimeAsc(
-            Long doctorId
-    );
+
 
     // Rendez-vous d’un patient
     List<Appointment> findByPatientIdOrderByAppointmentDateDescStartTimeDesc(
@@ -44,6 +42,16 @@ public interface AppointmentRepository
     List<Appointment> findByClinicIdAndStatus(
             Long clinicId,
             AppointmentStatus status
+    );
+    List<Appointment>
+    findByPatientIdAndStatusOrderByAppointmentDateDescStartTimeDesc(
+            Long patientId,
+            AppointmentStatus status
+    );
+
+    List<Appointment>
+    findByDoctorIdOrderByAppointmentDateAscStartTimeAsc(
+            Long doctorId
     );
 
     // Vérifier le chevauchement des rendez-vous
@@ -65,4 +73,5 @@ public interface AppointmentRepository
             @Param("endTime") LocalTime endTime,
             @Param("cancelledStatus") AppointmentStatus cancelledStatus
     );
+
 }

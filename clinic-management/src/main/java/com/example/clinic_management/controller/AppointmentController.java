@@ -48,7 +48,23 @@ public class AppointmentController {
                 appointmentService.getAppointmentById(id)
         );
     }
-
+    @GetMapping("/patient/{patientId}/history")
+    public ResponseEntity<List<AppointmentResponse>> getPatientHistory(
+            @PathVariable Long patientId
+    ) {
+        return ResponseEntity.ok(
+                appointmentService.getPatientHistory(patientId)
+        );
+    }
+    @GetMapping("/doctor/{doctorId}/all")
+    public ResponseEntity<List<AppointmentResponse>>
+    getAllDoctorAppointments(
+            @PathVariable Long doctorId
+    ) {
+        return ResponseEntity.ok(
+                appointmentService.getAllDoctorAppointments(doctorId)
+        );
+    }
     @GetMapping("/clinic/{clinicId}")
     public ResponseEntity<Page<AppointmentResponse>>
     getClinicAppointments(

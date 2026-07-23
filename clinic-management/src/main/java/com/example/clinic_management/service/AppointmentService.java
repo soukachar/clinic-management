@@ -283,4 +283,41 @@ public class AppointmentService {
     public List<Appointment> getAllAppointments() {
         return appointmentRepository.findAll();
     }
+    @Transactional(readOnly = true)
+    public List<AppointmentResponse> getPatientHistory(
+            Long patientId
+    ) {
+        if (!patientRepository.existsById(patientId)) {
+            throw new ResourceNotFoundException(
+                    "Patient not found with ID: " + patientId
+            );
+        }
+
+        return appointmentRepository
+                .findByPatientIdAndStatusOrderByAppointmentDateDescStartTimeDesc(
+                        patientId,
+                        AppointmentStatus.COMPLETED
+                )
+                .stream()
+                .map(this::toResponse)
+                .toList();
+    }
+    @Transactional(readOnly = true)
+    public List<AppointmentResponse> getAllDoctorAppointments(
+            Long doctorId
+    ) {
+        if (!doctorRepository.existsById(doctorId)) {
+            throw new ResourceNotFoundException(
+                    "Doctor not found with ID: " + doctorId
+            );
+        }
+
+        return appointmentRepository
+                .findByDoctorIdOrderByAppointmentDateAscStartTimeAsc(
+                        doctorId
+                )
+                .stream()
+                .map(this::toResponse)
+                .toList();
+    }
 }
