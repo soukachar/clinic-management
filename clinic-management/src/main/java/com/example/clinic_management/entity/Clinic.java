@@ -8,8 +8,7 @@ import java.time.LocalDateTime;
 
 @Entity
 @Table(name = "clinics")
-@Getter
-@Setter
+
 @NoArgsConstructor
 @AllArgsConstructor
 @Builder
@@ -56,4 +55,7 @@ public class Clinic {
         return name;
     }
 
+    public void setId(Long id) {
+        this.id = id;
+    }
 }

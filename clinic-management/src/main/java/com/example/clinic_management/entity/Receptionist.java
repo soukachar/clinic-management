@@ -26,6 +26,9 @@ public class Receptionist {
 
     @Column(name = "hire_date")
     private LocalDate hireDate;
+    @ManyToOne(optional = false, fetch = FetchType.LAZY)
+    @JoinColumn(name = "clinic_id", nullable = false)
+    private Clinic clinic;
 
     public User getUser() {
         return user;
@@ -57,5 +60,12 @@ public class Receptionist {
 
     public void setHireDate(LocalDate hireDate) {
         this.hireDate = hireDate;
+    }
+    public Clinic getClinic() {
+        return this.clinic;
+    }
+
+    public void setClinic(Clinic clinic) {
+        this.clinic = clinic;
     }
 }
