@@ -55,4 +55,5 @@ public class Clinic {
     public String getName() {
         return name;
     }
+
 }
